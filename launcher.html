@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hexa Studios</title>
+<style>
+:root {
+  color-scheme: dark;
+  --accent: #4942e8;
+  --accent-soft: #4942e822;
+  --text: #f1f1f2;
+  --muted: #a9adaf;
+  --line: #2a2a3b;
+  --panel: #191923;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { color: var(--text); background: #121217; font: 13px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+#app { position: absolute; inset: 0; overflow: hidden; background: #121217; }
+.gate, .shell { position: relative; z-index: 1; }
+.window-button { display: grid; place-items: center; width: 27px; height: 27px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: #b7bbc1; font-size: 18px; line-height: 1; }
+.window-button:hover { background: #ffffff16; color: #fff; }
+.window-button.close:hover { background: #9e393e; }
+.gate { display: grid; place-items: center; height: 100%; padding: 28px; }
+.gate-window { position: absolute; top: 5px; right: 7px; display: flex; gap: 3px; }
+.gate-content { width: min(100%, 340px); text-align: center; }
+.eyebrow { display: block; margin-bottom: 8px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+h1 { margin: 0; font-size: 23px; font-weight: 620; letter-spacing: -.025em; line-height: 1.2; }
+.key-wrap { display: flex; align-items: center; height: 42px; border: 1px solid #39394d; border-radius: 4px; background: #131517; }
+.key-wrap:focus-within { border-color: var(--accent); }
+#gate-key { flex: 1; min-width: 0; height: 100%; padding: 0 12px; border: 0; outline: 0; background: transparent; color: #fff; font-size: 13px; }
+#gate-key::placeholder { color: #777b81; }
+#reveal { width: 52px; height: 29px; margin-right: 5px; border: 0; border-radius: 3px; background: #292c2f; color: var(--muted); font-size: 11px; }
+#reveal:hover { color: #fff; }
+.primary { min-width: 124px; height: 38px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 650; }
+.primary:hover { filter: brightness(1.1); }
+.primary:disabled { opacity: .55; cursor: wait; filter: none; }
+.gate .primary { width: 100%; height: 41px; margin-top: 13px; }
+#gate-status { min-height: 18px; margin: 11px 0 0; color: var(--muted); font-size: 11px; }
+#gate-status.error { color: #ff909e; }
+.shell { display: flex; flex-direction: column; height: 100%; }
+header { display: flex; align-items: center; gap: 8px; height: 37px; flex: none; padding: 0 8px 0 11px; border-bottom: 1px solid var(--line); background: #171720; user-select: none; }
+.brand-logo { width: 23px; height: 23px; border-radius: 3px; object-fit: cover; }
+.brand-logo:not([src]), .brand-logo[src=""] { display: none; }
+.brand { min-width: 0; }
+.brand b { display: block; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.brand small { display: none; }
+.spacer { flex: 1; }
+.session-pill { margin-right: 8px; padding: 3px 9px; border: 1px solid #393c40; border-radius: 12px; color: #b3b6bb; font-size: 10px; white-space: nowrap; }
+.session-pill::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.body { display: flex; flex: 1; min-height: 0; }
+aside { display: flex; flex-direction: column; width: 138px; flex: none; padding: 16px 8px; border-right: 1px solid var(--line); background: #16161fe8; }
+.section-label { display: block; padding: 0 9px 10px; color: #777b82; font-size: 9px; font-weight: 700; letter-spacing: .15em; }
+nav { display: flex; flex: 1; flex-direction: column; gap: 2px; }
+#admin-tab { margin-top: auto; }
+nav button { display: flex; align-items: center; gap: 8px; width: 100%; height: 33px; padding: 0 9px; border: 0; border-radius: 4px; background: transparent; color: #b5b8bd; font-size: 12px; text-align: left; }
+nav button svg { display: block; width: 14px; height: 14px; flex: none; color: #92979f; }
+nav button:hover { background: #ffffff0d; color: #fff; }
+nav button.active { background: var(--accent-soft); color: #fff; }
+nav button.active svg { color: var(--accent); }
+main { flex: 1; min-width: 0; padding: 28px 25px; overflow: auto; background: transparent; }
+.hero { max-width: 620px; }
+.intro { margin: 7px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.launch-panel { display: flex; align-items: center; gap: 18px; width: min(100%, 510px); padding: 16px; border: 1px solid var(--line); border-radius: 5px; background: #191923da; }
+.launch-panel strong { display: block; font-size: 12px; font-weight: 650; }
+.launch-panel small { display: block; margin-top: 3px; color: #888d94; font-size: 11px; }
+.launch-panel .primary { margin-left: auto; }
+.flat-controls { width: min(100%, 510px); }
+.feature-field { display: block; color: #d6d8dc; font-size: 11px; font-weight: 650; }
+.admin-search-input { display: block; width: 100%; height: 38px; margin-top: 8px; padding: 0 11px; border: 1px solid #39394d; border-radius: 4px; outline: 0; background: #181822; color: #fff; font: 12px ui-monospace,'Cascadia Mono',monospace; }
+.admin-search-input:focus { border-color: var(--accent); }
+.admin-search-input::placeholder { color: #747981; }
+.feature-hint { margin: 7px 0 0; color: #858a91; font-size: 10px; }
+.feature-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+.secondary { min-width: 112px; height: 38px; padding: 0 15px; border: 1px solid #39394d; border-radius: 4px; background: #222231; color: #e1e3e6; font-size: 12px; }
+.secondary:hover { background: #303044; }
+.secondary:disabled { opacity: .55; cursor: wait; }
+.feature-state { min-height: 18px; margin: 13px 0 0; color: #aeb1b8; font-size: 11px; }
+.feature-state.err { color: #ff909e; }
+.feature-state.ok { color: #9bdbbb; }
+.admin-select { display: block; width: min(100%, 300px); height: 38px; margin-top: 8px; padding: 0 11px; border: 1px solid #39394d; border-radius: 4px; background: #181822; color: #fff; }
+.admin-key-row { display: flex; gap: 8px; width: min(100%, 510px); margin-top: 17px; }
+.admin-key-row input { flex: 1; min-width: 0; margin: 0; }
+.admin-key-row button { flex: none; }
+.created-license { width: min(100%, 510px); margin-top: 18px; padding: 13px 14px; border: 1px solid #45417d; border-radius: 6px; background: #222036ed; }
+.created-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #94b9ff; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.created-heading small { color: #b7c8e8; font-size: 10px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.created-key-line { display: flex; align-items: center; gap: 9px; margin-top: 9px; }
+.created-key-line input { flex: 1; min-width: 0; height: 34px; padding: 0; border: 0; outline: 0; background: transparent; color: #fff; font: 12px ui-monospace,'Cascadia Mono',monospace; letter-spacing: .02em; }
+.created-key-line button { min-width: 72px; height: 31px; }
+.created-license > small { display: block; margin-top: 5px; color: #a4afc2; font-size: 10px; }
+.admin-list-title { display: flex; align-items: center; justify-content: space-between; width: min(100%, 510px); margin-top: 23px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: #d3d6db; font-size: 11px; font-weight: 650; }
+.admin-list-title small { color: #888d94; font-weight: 400; }
+.admin-list { width: min(100%, 510px); max-height: 220px; margin-top: 9px; overflow: auto; }
+.admin-row { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 7px; padding: 9px 10px; border: 1px solid #2c3036; border-radius: 5px; background: #181b20e8; }
+.admin-row span { flex: 1; min-width: 0; color: #e6e9ee; font: 11px ui-monospace,'Cascadia Mono',monospace; overflow-wrap: anywhere; }
+.admin-row strong { display: block; font-weight: 600; }
+.admin-row small { display: block; color: #858a91; font: 10px 'Segoe UI',sans-serif; }
+.admin-row button { min-width: 60px; height: 27px; padding: 0 7px; font-size: 10px; }
+.admin-actions { display: flex; flex: none; gap: 5px; }
+.admin-actions button { min-width: 0; white-space: nowrap; }
+#admin .intro { margin-bottom: 13px; }
+#admin .feature-actions { margin-top: 12px; }
+#admin .feature-state { margin-top: 9px; }
+#admin .created-license { margin-top: 12px; padding: 10px 12px; }
+#admin .admin-key-row { margin-top: 12px; }
+#admin .admin-list-title { margin-top: 14px; }
+.settings-line { display: flex; align-items: center; gap: 11px; width: min(100%, 510px); padding: 13px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.settings-line strong { display: block; font-size: 12px; }
+.settings-line small { display: block; margin-top: 3px; color: #858a91; font-size: 11px; }
+#accent-code { color: #aeb1b8; font: 11px ui-monospace,'Cascadia Mono',monospace; }
+#accent-picker { width: 35px; height: 29px; padding: 1px; border: 1px solid #39394d; border-radius: 4px; background: #222231; cursor: pointer; }
+footer { display: flex; align-items: center; gap: 8px; height: 29px; flex: none; padding: 0 12px; border-top: 1px solid var(--line); background: #171720; color: #95999f; font-size: 10px; }
+footer .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+footer .credit { margin-left: 8px; color: #777b81; }
+@media(max-width:700px) { aside { width: 120px; } main { padding: 22px 18px; } .launch-panel { flex-wrap: wrap; } .launch-panel .primary { margin-left: 0; } }
+@media(prefers-reduced-motion:reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Loading popup: preserved from the previous version. */
+.launch-overlay { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: #000a; backdrop-filter: blur(1px); }
+.launch-progress { width: min(100%, 340px); padding: 17px 18px; border: 1px solid #34373a; border-radius: 10px; background: #1d1f20; box-shadow: 0 18px 45px #0009; }
+.launch-progress-top { display: flex; align-items: center; gap: 9px; }
+.launch-progress-top strong { font-size: 13px; font-weight: 650; }
+.launch-count { margin-left: auto; color: #92969b; font: 11px ui-monospace,'Cascadia Mono',monospace; }
+.launch-detail { min-height: 18px; margin: 15px 0 9px; color: #aeb1b8; font-size: 11px; }
+.launch-progress.error .launch-detail { color: #ff909e; }
+.launch-track { height: 5px; overflow: hidden; border-radius: 4px; background: #303235; }
+.launch-fill { width: 14%; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s ease; box-shadow: 0 0 8px var(--accent); }
+.launch-dots { display: flex; justify-content: space-between; padding-top: 11px; }
+.launch-progress.operation .launch-dots { justify-content: flex-start; gap: 9px; flex-wrap: wrap; }
+.launch-dot { width: 7px; height: 7px; border-radius: 50%; background: #3a3d40; }
+.launch-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.launch-dot.done { background: var(--accent); opacity: .65; }
+.launch-progress.error .launch-dot.active { background: #ff909e; box-shadow: 0 0 8px #ff909e; }
+.launch-progress.operation .launch-fill { width: 30%; animation: progress-slide 1.3s ease-in-out infinite alternate; }
+.launch-progress.operation .launch-dot.active { animation: dot-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes progress-slide { to { transform: translateX(230%); } }
+@keyframes dot-pulse { to { background: var(--accent); box-shadow: 0 0 7px var(--accent); } }
+.launch-dismiss { display: block; margin: 16px 0 0 auto; padding: 7px 12px; border: 1px solid #44474a; border-radius: 5px; background: #303235; color: #f1f1f2; font-size: 11px; }
+.launch-dismiss:hover { border-color: var(--accent); }
+#app { border: 1px solid #2b2b39; border-radius: 17px; background: radial-gradient(circle at 100% 0, #45436b2b, transparent 40%), repeating-radial-gradient(circle at 100% 0, transparent 0 73px, #73739f13 74px 75px, transparent 76px 78px), #121217; }
+.gate { --accent: #4942e8; }
+.gate-brand { position: absolute; top: 29px; left: 32px; color: #fafaff; font-size: 17px; font-weight: 750; letter-spacing: .035em; }
+.gate-brand span { color: #8d86ff; }
+.gate-window { top: 24px; right: 24px; }
+.gate-content { width: min(100%, 276px); text-align: left; }
+.key-wrap { height: 45px; border-color: #272737; border-radius: 7px; background: #191923; }
+#gate-key::placeholder { color: #a09fb3; }
+#reveal { background: transparent; color: #a09fb3; }
+.gate .primary { height: 45px; margin-top: 10px; border-radius: 7px; }
+.gate-purchase { margin: 8px 0 0; color: #a09fb3; font-size: 11px; }
+.gate-purchase a { color: #f5f4ff; font-weight: 650; text-underline-offset: 3px; }
+.gate-purchase a:hover { color: #bdb8ff; }
+.shell nav button, .launch-panel, .secondary, .admin-select { border-radius: 7px; }
+.shell nav button.active { box-shadow: inset 2px 0 #8d86ff; }
+.launch-progress { background: #191923; border-color: #33334a; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="gate" class="gate">
+    <div class="gate-brand">HEXA<span>.</span>STUDIOS</div>
+    <div class="gate-window"><button class="window-button close" id="gate-close" type="button" aria-label="Close">×</button></div>
+    <div class="gate-content">
+      <div class="key-wrap"><input id="gate-key" type="password" autocomplete="off" spellcheck="false" placeholder="License key" aria-label="License key"><button id="reveal" type="button">Show</button></div>
+      <button id="unlock" class="primary" type="button">LOG IN</button>
+      <p class="gate-purchase">Don’t have a key? <a id="buy-key" href="https://discord.gg/HBY9AHmCy8" target="_blank" rel="noopener noreferrer">Buy here</a></p>
+      <p id="gate-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div id="shell" class="shell" hidden>
+    <header id="header">
+      <img class="brand-logo" src="hexa-logo.png" alt="Hexa Studios logo">
+      <div class="brand"><b>Hexa Studios</b><small>ROB RUN overlay</small></div>
+      <div class="spacer"></div>
+      <span id="session-role" class="session-pill">Checking license</span>
+      <button class="window-button" id="minimize" type="button" aria-label="Minimize">−</button>
+      <button class="window-button close" id="close" type="button" aria-label="Close">×</button>
+    </header>
+    <div class="body">
+      <aside><span class="section-label">HEXA STUDIOS</span><nav aria-label="Sections">
+        <button id="home-tab" class="active" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m2 9 8-6 8 6v8H2V9Z"/><path d="M8 17v-5h4v5"/></svg>Launch</button>
+        <button id="driver-tab" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="6" width="8" height="8" rx="1.4"/><path d="M8.5 2.5v3.5M11.5 2.5v3.5M8.5 14v3.5M11.5 14v3.5M2.5 8.5H6M2.5 11.5H6M14 8.5h3.5M14 11.5h3.5"/></svg>Driver</button>
+        <button id="settings-tab" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="#141419"/><circle cx="13" cy="10" r="2" fill="#141419"/><circle cx="9" cy="15" r="2" fill="#141419"/></svg>Settings</button>
+        <button id="fix-tab" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h12v12H4zM7 10h6M10 7v6"/></svg>Fix</button>
+        <button id="admin-tab" type="button" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2 3 5v5c0 4 2.5 6.5 7 8 4.5-1.5 7-4 7-8V5l-7-3Z"/><path d="M7 10h6M10 7v6"/></svg>Admin</button>
+      </nav></aside>
+      <main>
+        <section id="home" class="hero">
+          <span class="eyebrow">ROB RUN</span>
+          <h1>Launch</h1>
+          <p class="intro">Start ROB RUN through Steam. The overlay opens when the game is ready.</p>
+          <div class="launch-panel">
+            <span><strong>ROB RUN</strong><small>Launch through Steam</small></span>
+            <button id="start" class="primary" type="button">Launch</button>
+          </div>
+        </section>
+        <section id="driver" class="hero" hidden>
+          <span class="eyebrow">SYSTEM</span>
+          <h1>Driver</h1>
+          <p class="intro">Install the required driver before Launch.</p>
+          <div class="flat-controls">
+            <div class="feature-actions"><button id="driver-install" class="primary" type="button">Install driver</button></div>
+            <p id="driver-state" class="feature-state"></p>
+          </div>
+        </section>
+        <section id="settings" class="hero" hidden>
+          <span class="eyebrow">PREFERENCES</span>
+          <h1>Settings</h1>
+          <p class="intro">Choose the main color for this launcher. The in-game menu keeps its own blue theme.</p>
+          <div class="settings-line"><span><strong>Primary color</strong><small>Saved for your next session</small></span><span class="spacer"></span><output id="accent-code">#4942E8</output><input id="accent-picker" type="color" value="#4942e8" aria-label="Primary color"></div>
+        </section>
+        <section id="fix" class="hero" hidden>
+          <span class="eyebrow">MAINTENANCE</span>
+          <h1>Fix</h1>
+          <p class="intro">Reset local settings and check for MAP-DRIVER.exe beside this launcher. Your license key and license identity stay saved.</p>
+          <div class="flat-controls">
+            <div class="feature-actions"><button id="fix-run" class="primary" type="button">Fix Cheat</button></div>
+            <p id="fix-state" class="feature-state">Ready to reset local settings.</p>
+          </div>
+        </section>
+        <section id="admin" class="hero" hidden>
+          <span class="eyebrow">LICENSE MANAGEMENT</span>
+          <h1>Admin</h1>
+          <p class="intro">Create a license for a selected duration. Its time starts when the key is first used.</p>
+          <div class="flat-controls">
+            <label class="feature-field" for="admin-duration">License duration</label>
+            <select id="admin-duration" class="admin-select">
+              <option value="1day">1 day</option>
+              <option value="3days">3 days</option>
+              <option value="1week">1 week</option>
+              <option value="1month">1 month (30 days)</option>
+              <option value="lifetime">Lifetime</option>
+            </select>
+            <div class="feature-actions"><button id="admin-create" class="primary" type="button">Create key</button><button id="admin-refresh" class="secondary" type="button">Refresh list</button></div>
+            <p id="admin-state" class="feature-state" role="status" aria-live="polite"></p>
+            <div id="admin-created-row" class="created-license" hidden><div class="created-heading"><span>New license key</span><small id="admin-created-duration"></small></div><div class="created-key-line"><input id="admin-created" type="text" readonly aria-label="New license key"><button id="admin-copy" class="secondary" type="button">Copy</button></div><small>This card closes after 10 seconds. The key stays in the list below.</small></div>
+            <div class="admin-key-row"><input id="admin-search-key" class="admin-search-input" type="text" maxlength="128" placeholder="Search by license key" spellcheck="false" autocomplete="off" aria-label="Search licenses"><button id="admin-search" class="secondary" type="button">Search</button></div>
+            <div class="admin-list-title"><span>Created licenses</span><small id="admin-count">0 keys</small></div>
+            <div id="admin-list" class="admin-list" aria-label="Created licenses"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer><i class="dot"></i><span>Hexa Studios</span><span class="credit">Created by 17nexii</span></footer>
+    <div id="launch-overlay" class="launch-overlay" hidden>
+      <div id="launch-progress" class="launch-progress" role="dialog" aria-modal="true" aria-labelledby="launch-title" aria-describedby="launch-detail">
+        <div class="launch-progress-top"><strong id="launch-title">Launching</strong><span id="launch-count" class="launch-count">1 / 3</span></div>
+        <p id="launch-detail" class="launch-detail" aria-live="polite">Preparing...</p>
+        <div class="launch-track"><div id="launch-fill" class="launch-fill"></div></div>
+        <div id="launch-dots" class="launch-dots" aria-hidden="true"></div>
+        <button id="launch-dismiss" class="launch-dismiss" type="button" hidden>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const bridge = window.chrome && window.chrome.webview;
+const $ = id => document.getElementById(id);
+const send = message => { if (bridge) bridge.postMessage(message); };
+let accent = '#4942e8';
+let unlocked = false;
+let isAdmin = false;
+let adminBusy = false;
+let licenseTicker = null;
+let createdKeyTimer = null;
+var driverHandle = null, fixHandle = null;
+
+/* Listener first, so unlock and window buttons never depend on later code. */
+if (bridge) bridge.addEventListener('message', event => {
+  const message = String(event.data || '');
+  try {
+    if (message.indexOf('launcher:accent:') === 0) { setAccent(message.slice(16)); return; }
+    if (message === 'launcher:buy-key-error') { gateStatus('Could not open the Discord invite.', 'error'); return; }
+    if (message === 'launcher:license:checking') { gateStatus('Checking saved license key…'); return; }
+    if (message.startsWith('launcher:unlocked:')) {
+      const license = message.slice('launcher:unlocked:'.length).split(':');
+      unlocked = true;
+      isAdmin = license[0] === 'admin';
+      $('admin-tab').hidden = !isAdmin;
+      startLicenseClock(isAdmin, Number(license[1]), Number(license[2]));
+      $('gate-key').value = '';
+      $('gate').hidden = true;
+      $('shell').hidden = false;
+      page('home');
+      return;
+    }
+    if (message.startsWith('launcher:admin:')) { handleAdminMessage(message); return; }
+    if (message.indexOf('launcher:error:') === 0) {
+      const error = message.slice(15);
+      if (unlocked) { $('start').disabled = false; status(error, 'error'); }
+      else { $('unlock').disabled = false; gateStatus(error, 'error'); }
+      return;
+    }
+    if (message.indexOf('launcher:status:') === 0) { status(message.slice(16), 'ok'); return; }
+    if (message.startsWith('launcher:driver:') && driverHandle) { driverHandle(message); return; }
+    if (message.startsWith('launcher:fix:') && fixHandle) { fixHandle(message); return; }
+  } catch (e) {
+    window.console.error('Launcher message error:', e);
+  }
+});
+send('launcher:hello');
+window.addEventListener('error', event => send('launcher:pageerror:' + (event.message || 'error') + ' @' + (event.lineno || 0)));
+
+function setAccent(hex) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+  accent = hex.toLowerCase();
+  document.documentElement.style.setProperty('--accent', accent);
+  document.documentElement.style.setProperty('--accent-soft', accent + '22');
+  $('accent-picker').value = accent;
+  $('accent-code').textContent = accent.toUpperCase();
+}
+function startLicenseClock(admin, expires, serverNow) {
+  if (licenseTicker !== null) clearInterval(licenseTicker);
+  licenseTicker = null;
+  if (admin) { $('session-role').textContent = 'Admin access'; return; }
+  if (!Number.isFinite(expires) || expires <= 0) {
+    $('session-role').textContent = 'Lifetime';
+    return;
+  }
+  const start = performance.now();
+  const serverStart = Number.isFinite(serverNow) && serverNow > 0 ? serverNow : Date.now() / 1000;
+  const update = () => {
+    const seconds = Math.max(0, Math.ceil(expires - serverStart - (performance.now() - start) / 1000));
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor(seconds % 86400 / 3600);
+    const minutes = Math.floor(seconds % 3600 / 60);
+    const secs = seconds % 60;
+    const clock = [hours, minutes, secs].map(value => String(value).padStart(2, '0')).join(':');
+    $('session-role').textContent = seconds === 0 ? 'Expired' : (days ? days + 'd ' : '') + clock + ' left';
+    if (seconds === 0) $('start').disabled = true;
+  };
+  update();
+  licenseTicker = setInterval(update, 1000);
+}
+function page(which) {
+  if (!unlocked) return;
+  if (which === 'admin' && !isAdmin) return;
+  $('home').hidden = which !== 'home';
+  $('driver').hidden = which !== 'driver';
+  $('settings').hidden = which !== 'settings';
+  $('fix').hidden = which !== 'fix';
+  $('admin').hidden = which !== 'admin';
+  $('home-tab').classList.toggle('active', which === 'home');
+  $('driver-tab').classList.toggle('active', which === 'driver');
+  $('settings-tab').classList.toggle('active', which === 'settings');
+  $('fix-tab').classList.toggle('active', which === 'fix');
+  $('admin-tab').classList.toggle('active', which === 'admin');
+  if (which === 'admin') refreshAdmin();
+}
+$('home-tab').onclick = () => page('home');
+$('driver-tab').onclick = () => page('driver');
+$('settings-tab').onclick = () => page('settings');
+$('fix-tab').onclick = () => page('fix');
+$('admin-tab').onclick = () => page('admin');
+
+function adminState(text, kind='') {
+  $('admin-state').textContent = text;
+  $('admin-state').className = 'feature-state ' + kind;
+}
+const licenseKeyPattern = /^(?:HX-[A-F0-9]{32}|HEXA-(?:[A-HJ-NP-Z2-9]{5}-){3}[A-HJ-NP-Z2-9]{5})$/;
+const durationNames = { '1day':'1 day', '3days':'3 days', '1week':'1 week',
+  '1month':'1 month', lifetime:'Lifetime' };
+function refreshAdmin() {
+  if (!isAdmin || adminBusy) return;
+  adminBusy = true;
+  const query = $('admin-search-key').value.trim().toUpperCase();
+  if (query && (!/^[A-Z0-9-]{4,128}$/.test(query))) {
+    adminBusy = false;
+    adminState('Enter at least four key characters.', 'err');
+    return;
+  }
+  adminState(query ? 'Searching licenses…' : 'Loading licenses…');
+  send(query ? 'launcher:admin:search:' + query : 'launcher:admin:list');
+}
+function renderAdminList(records) {
+  const container = $('admin-list');
+  container.replaceChildren();
+  $('admin-count').textContent = (Array.isArray(records) ? records.length : 0) +
+    ((Array.isArray(records) ? records.length : 0) === 1 ? ' key' : ' keys');
+  if (!Array.isArray(records) || records.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'feature-hint';
+    empty.textContent = $('admin-search-key').value.trim() ?
+      'No active license matches this key.' : 'No active licenses to display.';
+    container.append(empty);
+    return;
+  }
+  for (const record of records) {
+    if (!record || record.revoked || !/^[a-f0-9]{64}$/.test(String(record.id || '')) ||
+        !licenseKeyPattern.test(String(record.key || ''))) continue;
+    const row = document.createElement('div');
+    row.className = 'admin-row';
+    const details = document.createElement('span');
+    const label = document.createElement('strong');
+    label.textContent = record.key;
+    const note = document.createElement('small');
+    const expired = record.expires_at && Number(record.expires_at) * 1000 <= Date.now();
+    const state = expired ? 'Expired' : record.activated_at ? 'Active' : 'Not activated';
+    note.textContent = String(record.duration || '') + ' · ' + state +
+      ' · ' + (record.device_bound ? 'Bound' : 'Unbound') +
+      (record.expires_at ? ' · ' + new Date(Number(record.expires_at) * 1000).toLocaleDateString() : '');
+    details.append(label, note);
+    row.append(details);
+    const actions = document.createElement('div');
+    actions.className = 'admin-actions';
+    const reset = document.createElement('button');
+    reset.className = 'secondary';
+    reset.type = 'button';
+    reset.textContent = 'Reset device';
+    reset.disabled = !record.device_bound;
+    reset.onclick = () => {
+      if (adminBusy || reset.disabled || !window.confirm('Reset device for ' + record.key + '?')) return;
+      adminBusy = true;
+      adminState('Resetting license device…');
+      send('launcher:admin:reset:' + record.id);
+    };
+    actions.append(reset);
+    const revoke = document.createElement('button');
+    revoke.className = 'secondary';
+    revoke.type = 'button';
+    revoke.textContent = 'Revoke';
+    revoke.onclick = () => {
+      if (adminBusy || !window.confirm('Revoke ' + record.key + '?')) return;
+      adminBusy = true;
+      adminState('Revoking license…');
+      send('launcher:admin:revoke:' + record.id);
+    };
+    actions.append(revoke);
+    row.append(actions);
+    container.append(row);
+  }
+}
+function handleAdminMessage(message) {
+  if (!isAdmin) return;
+  adminBusy = false;
+  if (message.startsWith('launcher:admin:error:')) {
+    adminState(message.slice('launcher:admin:error:'.length), 'err');
+    return;
+  }
+  try {
+    if (message.startsWith('launcher:admin:create:')) {
+      const data = JSON.parse(message.slice('launcher:admin:create:'.length));
+      if (!licenseKeyPattern.test(String(data.key || ''))) throw new Error('Invalid server response');
+      $('admin-created').value = data.key;
+      $('admin-created-duration').textContent = durationNames[data.duration] || '';
+      $('admin-created-row').hidden = false;
+      if (createdKeyTimer !== null) clearTimeout(createdKeyTimer);
+      createdKeyTimer = setTimeout(() => {
+        $('admin-created-row').hidden = true;
+        $('admin-created').value = '';
+        createdKeyTimer = null;
+        if ($('admin-state').textContent.startsWith('Key created.'))
+          adminState('License list updated.', 'ok');
+      }, 10000);
+      adminState('Key created. Copy it from the highlighted card.', 'ok');
+      refreshAdmin();
+      return;
+    }
+    if (message.startsWith('launcher:admin:list:')) {
+      const data = JSON.parse(message.slice('launcher:admin:list:'.length));
+      if (!Object.prototype.hasOwnProperty.call(data, 'legacy_hidden')) {
+        renderAdminList([]);
+        adminState('Server API is outdated. Replace hexa-api/index.php to show license keys.', 'err');
+        return;
+      }
+      renderAdminList(data.licenses);
+      adminState(data.legacy_hidden ?
+        'List updated. ' + data.legacy_hidden + ' older key(s) require a full-key search.' :
+        ($('admin-created-row').hidden ? 'License list updated.' :
+         'Key created. Copy it from the highlighted card.'), 'ok');
+      return;
+    }
+    if (message.startsWith('launcher:admin:search:')) {
+      const data = JSON.parse(message.slice('launcher:admin:search:'.length));
+      renderAdminList(data.licenses);
+      adminState('Search complete.', 'ok');
+      return;
+    }
+    if (message.startsWith('launcher:admin:revoke:')) {
+      adminState('License revoked.', 'ok');
+      refreshAdmin();
+      return;
+    }
+    if (message.startsWith('launcher:admin:reset:')) {
+      adminState('Device reset. The next valid login binds this key again.', 'ok');
+      refreshAdmin();
+      return;
+    }
+  } catch (error) { adminState('Could not read the server response.', 'err'); }
+}
+$('admin-create').onclick = () => {
+  if (!isAdmin || adminBusy) return;
+  adminBusy = true;
+  if (createdKeyTimer !== null) { clearTimeout(createdKeyTimer); createdKeyTimer = null; }
+  $('admin-created-row').hidden = true;
+  $('admin-created').value = '';
+  adminState('Creating license…');
+  send('launcher:admin:create:' + $('admin-duration').value);
+};
+$('admin-refresh').onclick = () => { $('admin-search-key').value = ''; refreshAdmin(); };
+$('admin-search').onclick = refreshAdmin;
+$('admin-search-key').addEventListener('keydown', event => { if (event.key === 'Enter') refreshAdmin(); });
+$('admin-copy').onclick = async () => {
+  const value = $('admin-created').value;
+  if (!value) return;
+  try { await navigator.clipboard.writeText(value); adminState('Key copied.', 'ok'); }
+  catch { $('admin-created').select(); adminState('Select and copy the key shown above.', 'ok'); }
+};
+let dragStart = null;
+$('header').addEventListener('pointerdown', event => {
+  if (event.target.closest('button')) return;
+  dragStart = [event.screenX, event.screenY];
+  $('header').setPointerCapture(event.pointerId);
+});
+$('header').addEventListener('pointermove', event => {
+  if (!dragStart) return;
+  send('drag:' + [event.screenX,event.screenY,
+       event.screenX-dragStart[0],event.screenY-dragStart[1]].join(','));
+});
+function endDrag() { if (dragStart) send('dragend:'); dragStart = null; }
+$('header').addEventListener('pointerup', endDrag);
+$('header').addEventListener('pointercancel', endDrag);
+$('accent-picker').oninput = event => { setAccent(event.target.value); send('accent:' + accent); };
+$('close').onclick = () => send('launcher:close');
+$('minimize').onclick = () => send('launcher:minimize');
+$('gate-close').onclick = () => send('launcher:close');
+$('buy-key').addEventListener('click', event => {
+  if (!bridge) return;
+  event.preventDefault();
+  send('launcher:buy-key');
+});
+$('reveal').onclick = () => {
+  const field = $('gate-key'); field.type = field.type === 'password' ? 'text' : 'password';
+  $('reveal').textContent = field.type === 'password' ? 'Show' : 'Hide';
+};
+function renderDots(total, active, complete=false) {
+  const dots = [];
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'launch-dot' + (complete || i < active ? ' done' : i === active ? ' active' : '');
+    dots.push(dot);
+  }
+  $('launch-dots').replaceChildren(...dots);
+}
+let launchStage = 1;
+function status(text, kind='') {
+  const card = $('launch-progress');
+  $('launch-overlay').hidden = false;
+  const failed = kind === 'error';
+  card.classList.remove('operation');
+  $('launch-dismiss').hidden = !failed;
+  if (!failed) launchStage = /inject|iniezione/i.test(text) ? 3
+    : /Steam is starting ROB RUN|Waiting for the game/i.test(text) ? 2 : 1;
+  card.classList.toggle('error', failed);
+  $('launch-title').textContent = failed ? 'Launch failed' : 'Launching';
+  $('launch-count').textContent = launchStage + ' / 3';
+  $('launch-detail').textContent = failed && /Memory backend unavailable/i.test(text)
+    ? 'Install the driver before launching.'
+    : failed ? text : launchStage === 3 ? 'Injecting...' : launchStage === 2 ? 'Waiting for game...' : 'Starting game...';
+  $('launch-fill').style.width = failed ? '0%' : launchStage === 3 ? '82%' : launchStage === 2 ? '50%' : '14%';
+  renderDots(3, failed ? -1 : launchStage - 1);
+}
+$('launch-dismiss').onclick = () => {
+  $('launch-overlay').hidden = true;
+  const returnId = operationMode === 'fix' ? 'fix-run' : operationMode === 'driver' ? 'driver-install' : 'start';
+  $(returnId).focus();
+};
+let operationMode = null;
+let operationStep = 0;
+let operationFinished = false;
+let operationHasTotal = false;
+let operationTotal = 0;
+function beginOperation(mode, title) {
+  operationMode = mode;
+  operationStep = 0;
+  operationFinished = false;
+  operationHasTotal = false;
+  operationTotal = 0;
+  const card = $('launch-progress');
+  card.classList.remove('error');
+  card.classList.add('operation');
+  $('launch-overlay').hidden = false;
+  $('launch-title').textContent = title;
+  $('launch-count').textContent = 'Step 1';
+  $('launch-detail').textContent = 'Waiting for a response...';
+  $('launch-fill').style.width = '';
+  $('launch-dismiss').hidden = true;
+  renderDots(1, 0);
+}
+function operationStepReceived(mode, text) {
+  if (operationMode !== mode || operationFinished) return;
+  operationStep++;
+  if (!operationHasTotal) {
+    $('launch-count').textContent = 'Step ' + operationStep;
+    renderDots(operationStep, operationStep - 1);
+  }
+  $('launch-detail').textContent = text || 'Processing...';
+}
+function operationProgressReceived(mode, current, total) {
+  if (operationMode !== mode || operationFinished || total <= 0) return;
+  operationHasTotal = true;
+  operationTotal = total;
+  $('launch-progress').classList.remove('operation');
+  $('launch-count').textContent = current + ' / ' + total;
+  $('launch-fill').style.width = Math.min(100, Math.max(0, current * 100 / total)) + '%';
+  renderDots(total, Math.min(total - 1, Math.max(0, current - 1)));
+}
+function finishOperation(mode, text, failed) {
+  if (operationMode !== mode || operationFinished) return;
+  operationFinished = true;
+  const card = $('launch-progress');
+  card.classList.remove('operation');
+  card.classList.toggle('error', failed);
+  $('launch-title').textContent = failed ? 'Operation failed' : 'Completed';
+  $('launch-count').textContent = failed ? (operationStep ? 'Step ' + operationStep : 'Failed') : 'Done';
+  $('launch-detail').textContent = text || (failed ? 'The operation did not complete.' : 'Operation complete.');
+  $('launch-fill').style.width = failed ? '0%' : '100%';
+  $('launch-dismiss').hidden = false;
+  const total = operationTotal || operationStep || 1;
+  renderDots(total, failed ? Math.max(0, total - 1) : total, !failed);
+}
+function gateStatus(text, kind='') { $('gate-status').textContent = text; $('gate-status').className = kind; }
+function unlock() {
+  const key = $('gate-key').value.trim();
+  if (!key) { gateStatus('Enter your license key first.', 'error'); $('gate-key').focus(); return; }
+  $('unlock').disabled = true;
+  gateStatus('Checking license key…');
+  if (!bridge) { $('unlock').disabled = false; gateStatus('Preview: launcher bridge unavailable.', 'error'); return; }
+  send('license:' + key);
+}
+function start() {
+  if (!unlocked) return;
+  operationMode = null;
+  launchStage = 1;
+  $('start').disabled = true;
+  status('Starting ROB RUN…');
+  if (!bridge) { $('start').disabled = false; status('Preview: launcher bridge unavailable.', 'error'); return; }
+  send('launcher:start');
+}
+$('unlock').onclick = unlock;
+$('start').onclick = start;
+$('gate-key').addEventListener('keydown', event => { if (event.key === 'Enter') unlock(); });
+window.addEventListener('keydown', event => { if (event.key === 'Escape') send('launcher:close'); });
+
+/* ---- driver panel: independent listener ---- */
+(function () {
+  var installBtn = $('driver-install');
+  var stateEl = $('driver-state');
+
+  var busy = false, hadError = false, watchdog = 0;
+
+  function setState(text, kind) {
+    stateEl.textContent = text;
+    stateEl.className = 'feature-state ' + (kind || '');
+  }
+  function busyOn(on) {
+    busy = on;
+    if (installBtn) installBtn.disabled = on;
+    if (!on) { clearTimeout(watchdog); watchdog = 0; }
+  }
+  function arm() {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(function () {
+      if (!busy) return;
+      hadError = true;
+      setState('No response for 30 seconds.', 'err');
+      finishOperation('driver', 'No response for 30 seconds.', true);
+      busyOn(false);
+    }, 30000);
+  }
+  function handle(msg) {
+    var statePrefix = 'launcher:driver:state:';
+    if (msg.startsWith(statePrefix)) {
+      var ready = msg.slice(statePrefix.length) === '1';
+      setState(ready ? 'Driver ready.' : '', ready ? 'ok' : '');
+      return;
+    }
+    var body = msg.slice('launcher:driver:'.length);
+    var cut = body.indexOf(':');
+    var kind = cut < 0 ? body : body.slice(0, cut);
+    var text = cut < 0 ? '' : body.slice(cut + 1);
+    if (kind === 'step') { setState(text, 'warn'); operationStepReceived('driver', text); arm(); return; }
+    if (kind === 'log') return;
+    if (kind === 'progress') {
+      var parts = text.split('/');
+      operationProgressReceived('driver', parseInt(parts[0], 10) || 0, parseInt(parts[1], 10) || 0);
+      arm(); return;
+    }
+    if (kind === 'ok') { setState(text, 'warn'); arm(); return; }
+    if (kind === 'done') {
+      if (!hadError) { setState(text || 'Completed.', 'ok'); finishOperation('driver', text, false); }
+      busyOn(false); return;
+    }
+    if (kind === 'end') {
+      if (busy && !hadError) { setState('Operation ended without a result.', 'err'); finishOperation('driver', 'Operation ended without a result.', true); }
+      busyOn(false); return;
+    }
+    if (kind === 'err' || kind === 'error' || kind === 'needadmin') {
+      hadError = true; setState(text, 'err'); finishOperation('driver', text, true); busyOn(false); return;
+    }
+    if (kind === 'warn') { setState(text, 'warn'); arm(); return; }
+    setState(text || kind, 'warn');
+  }
+  driverHandle = handle;
+
+  if (installBtn) installBtn.onclick = function () {
+    if (busy) return;
+    hadError = false;
+    busyOn(true);
+    setState('Starting...', 'warn'); beginOperation('driver', 'Installing driver'); arm();
+    if (bridge) bridge.postMessage('launcher:driver:install');
+    else { hadError = true; setState('Bridge unavailable.', 'err'); finishOperation('driver', 'Bridge unavailable.', true); busyOn(false); }
+  };
+})();
+
+/* ---- local repair ---- */
+(function () {
+  const button = $('fix-run');
+  const state = $('fix-state');
+  let busy = false;
+  let watchdog = 0;
+
+  function setState(message, kind) {
+    state.textContent = message;
+    state.className = 'feature-state ' + (kind || '');
+  }
+  function finish(message, failed) {
+    clearTimeout(watchdog);
+    busy = false;
+    button.disabled = false;
+    setState(message, failed ? 'err' : 'ok');
+    finishOperation('fix', message, failed);
+  }
+  fixHandle = function (message) {
+    if (!busy) return;
+    const body = message.slice('launcher:fix:'.length);
+    const cut = body.indexOf(':');
+    const kind = cut < 0 ? body : body.slice(0, cut);
+    const detail = cut < 0 ? '' : body.slice(cut + 1);
+    if (kind === 'step') {
+      setState(detail);
+      operationStepReceived('fix', detail);
+    } else if (kind === 'progress') {
+      const parts = detail.split('/');
+      operationProgressReceived('fix', Number(parts[0]), Number(parts[1]));
+    } else if (kind === 'done') {
+      finish(detail || 'Local settings reset.', false);
+    } else if (kind === 'err') {
+      finish(detail || 'Repair failed.', true);
+    }
+  };
+  button.onclick = function () {
+    if (busy) return;
+    if (!bridge) { setState('Preview: launcher bridge unavailable.', 'err'); return; }
+    busy = true;
+    button.disabled = true;
+    setState('Starting reset...');
+    beginOperation('fix', 'Fix Cheat');
+    watchdog = setTimeout(function () {
+      if (busy) finish('No response for 30 seconds.', true);
+    }, 30000);
+    send('launcher:fix');
+  };
+})();
+
+</script>
+</body>
+</html>
